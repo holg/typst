@@ -1,0 +1,51 @@
+[package]
+name = "pdf2typst"
+description = "Reconstructs a Typst document (page setup, text styles and content) from a PDF, using PaddleOCR for scanned pages."
+version = { workspace = true }
+rust-version = "1.94"
+authors = { workspace = true }
+edition = { workspace = true }
+license = { workspace = true }
+publish = false
+
+[[bin]]
+name = "pdf2typst"
+path = "src/main.rs"
+doc = false
+
+[features]
+default = []
+# OCR with Burn as well as tract: the PP-OCR models are converted to Rust
+# code at build time (burn-onnx) and run on Burn's Flex CPU backend.
+burn = ["dep:burn", "dep:burn-store", "dep:burn-onnx"]
+# Burn on the GPU as well: WebGPU in the browser, wgpu natively.
+burn-gpu = ["burn", "burn/webgpu", "burn/fusion"]
+
+[dependencies]
+# Deterministic float functions, as the workspace's clippy rules require.
+libm = { workspace = true }
+# Text, font and vector extraction plus the PaddleOCR pipeline (run with tract, so it also builds for wasm32).
+pdf_oxide = { version = "=0.3.78", default-features = false, features = ["ocr-tract"] }
+# Page rasterisation for OCR and pixel measurements: the crates.io release, while
+# Typst pins its own hayro revision from git.
+hayro = "0.9"
+image = { version = "0.25", default-features = false, features = ["png"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+# pdf_oxide's OCR pre-processing hands over ndarray tensors.
+ndarray = "0.17"
+pollster = "0.4"
+# Timing that also works in the browser (std::time::Instant panics on wasm32).
+web-time = "1"
+burn = { version = "=0.23.0-pre.3", default-features = false, features = ["std", "flex", "simd"], optional = true }
+burn-store = { version = "=0.23.0-pre.3", optional = true }
+
+# Native: Flex uses every core (RAYON_NUM_THREADS=1 for a browser-like single thread).
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+burn = { version = "=0.23.0-pre.3", default-features = false, features = ["rayon"], optional = true }
+
+[build-dependencies]
+burn-onnx = { version = "=0.23.0-pre.3", optional = true }
+
+[lints]
+workspace = true

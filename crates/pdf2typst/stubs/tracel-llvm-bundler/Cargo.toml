@@ -1,0 +1,15 @@
+# Lockfile stub, never compiled. Burn's optional (weak) features put
+# cubecl-cpu → cubecl-llvm → tracel-llvm-bundler → liblzma-sys into every
+# lockfile that contains burn, even when no CPU-LLVM backend is enabled, and
+# liblzma-sys (`links = "lzma"`) conflicts with typst-cli's xz2. pdf2typst's
+# `burn` features never enable burn's `cpu` backend, so this empty crate takes
+# its place in the workspace's [patch.crates-io].
+[package]
+name = "tracel-llvm-bundler"
+version = "23.1.0-4"
+edition = "2021"
+publish = false
+license = "MIT OR Apache-2.0"
+
+[lib]
+path = "src/lib.rs"

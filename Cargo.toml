@@ -210,3 +210,59 @@ unnecessary_self_imports = "warn"
 unnecessary_semicolon = "warn"
 unnested_or_patterns = "warn"
 unseparated_literal_suffix = "warn"
+
+# pdf2typst `burn` OCR engine: burn from the holg/burn fork (upstream main 03bcf49,
+# 0.23.0-pre.3). The crates.io 0.23.0-pre.3 burn-dispatch cannot resolve with
+# `fusion` (burn-remote is unpublished), and burn-onnx (build-dependency)
+# must use the same burn as the generated code.
+[patch.crates-io]
+burn = { git = "https://github.com/holg/burn", rev = "03bcf49237a6c878fb6e89139c0cbe58cb54af2b" }
+burn-autodiff = { git = "https://github.com/holg/burn", rev = "03bcf49237a6c878fb6e89139c0cbe58cb54af2b" }
+burn-backend = { git = "https://github.com/holg/burn", rev = "03bcf49237a6c878fb6e89139c0cbe58cb54af2b" }
+burn-backend-extension = { git = "https://github.com/holg/burn", rev = "03bcf49237a6c878fb6e89139c0cbe58cb54af2b" }
+burn-core = { git = "https://github.com/holg/burn", rev = "03bcf49237a6c878fb6e89139c0cbe58cb54af2b" }
+burn-cubecl = { git = "https://github.com/holg/burn", rev = "03bcf49237a6c878fb6e89139c0cbe58cb54af2b" }
+burn-cubecl-fusion = { git = "https://github.com/holg/burn", rev = "03bcf49237a6c878fb6e89139c0cbe58cb54af2b" }
+burn-derive = { git = "https://github.com/holg/burn", rev = "03bcf49237a6c878fb6e89139c0cbe58cb54af2b" }
+burn-dispatch = { git = "https://github.com/holg/burn", rev = "03bcf49237a6c878fb6e89139c0cbe58cb54af2b" }
+burn-flex = { git = "https://github.com/holg/burn", rev = "03bcf49237a6c878fb6e89139c0cbe58cb54af2b" }
+burn-fusion = { git = "https://github.com/holg/burn", rev = "03bcf49237a6c878fb6e89139c0cbe58cb54af2b" }
+burn-instrument = { git = "https://github.com/holg/burn", rev = "03bcf49237a6c878fb6e89139c0cbe58cb54af2b" }
+burn-instrument-macros = { git = "https://github.com/holg/burn", rev = "03bcf49237a6c878fb6e89139c0cbe58cb54af2b" }
+burn-ir = { git = "https://github.com/holg/burn", rev = "03bcf49237a6c878fb6e89139c0cbe58cb54af2b" }
+burn-nn = { git = "https://github.com/holg/burn", rev = "03bcf49237a6c878fb6e89139c0cbe58cb54af2b" }
+burn-pack = { git = "https://github.com/holg/burn", rev = "03bcf49237a6c878fb6e89139c0cbe58cb54af2b" }
+burn-router = { git = "https://github.com/holg/burn", rev = "03bcf49237a6c878fb6e89139c0cbe58cb54af2b" }
+burn-std = { git = "https://github.com/holg/burn", rev = "03bcf49237a6c878fb6e89139c0cbe58cb54af2b" }
+burn-store = { git = "https://github.com/holg/burn", rev = "03bcf49237a6c878fb6e89139c0cbe58cb54af2b" }
+burn-tensor = { git = "https://github.com/holg/burn", rev = "03bcf49237a6c878fb6e89139c0cbe58cb54af2b" }
+burn-wgpu = { git = "https://github.com/holg/burn", rev = "03bcf49237a6c878fb6e89139c0cbe58cb54af2b" }
+pytorch-reader = { git = "https://github.com/holg/burn", rev = "03bcf49237a6c878fb6e89139c0cbe58cb54af2b" }
+tracel-llvm-bundler = { path = "crates/pdf2typst/stubs/tracel-llvm-bundler" }
+
+# EXPERIMENT (pdf2typst burn-gpu): cubecl at the rev burn pins (71f08f6) plus
+# holg/cubecl fix/wgsl-non-finite-literals: WGSL infinities/NaNs through a `let`,
+# so Chrome (Tint) accepts them. Remove once the fix is upstream and in burn.
+[patch."https://github.com/tracel-ai/cubecl"]
+cubecl = { git = "https://github.com/holg/cubecl", rev = "8eeb10a346997c53dbda754795c5d72dc8a306c1" }
+cubecl-common = { git = "https://github.com/holg/cubecl", rev = "8eeb10a346997c53dbda754795c5d72dc8a306c1" }
+cubecl-core = { git = "https://github.com/holg/cubecl", rev = "8eeb10a346997c53dbda754795c5d72dc8a306c1" }
+cubecl-cpp = { git = "https://github.com/holg/cubecl", rev = "8eeb10a346997c53dbda754795c5d72dc8a306c1" }
+cubecl-cpu = { git = "https://github.com/holg/cubecl", rev = "8eeb10a346997c53dbda754795c5d72dc8a306c1" }
+cubecl-cuda = { git = "https://github.com/holg/cubecl", rev = "8eeb10a346997c53dbda754795c5d72dc8a306c1" }
+cubecl-environment = { git = "https://github.com/holg/cubecl", rev = "8eeb10a346997c53dbda754795c5d72dc8a306c1" }
+cubecl-hip = { git = "https://github.com/holg/cubecl", rev = "8eeb10a346997c53dbda754795c5d72dc8a306c1" }
+cubecl-ir = { git = "https://github.com/holg/cubecl", rev = "8eeb10a346997c53dbda754795c5d72dc8a306c1" }
+cubecl-llvm = { git = "https://github.com/holg/cubecl", rev = "8eeb10a346997c53dbda754795c5d72dc8a306c1" }
+cubecl-macros = { git = "https://github.com/holg/cubecl", rev = "8eeb10a346997c53dbda754795c5d72dc8a306c1" }
+cubecl-macros-internal = { git = "https://github.com/holg/cubecl", rev = "8eeb10a346997c53dbda754795c5d72dc8a306c1" }
+cubecl-metal = { git = "https://github.com/holg/cubecl", rev = "8eeb10a346997c53dbda754795c5d72dc8a306c1" }
+cubecl-monitoring = { git = "https://github.com/holg/cubecl", rev = "8eeb10a346997c53dbda754795c5d72dc8a306c1" }
+cubecl-opt = { git = "https://github.com/holg/cubecl", rev = "8eeb10a346997c53dbda754795c5d72dc8a306c1" }
+cubecl-runtime = { git = "https://github.com/holg/cubecl", rev = "8eeb10a346997c53dbda754795c5d72dc8a306c1" }
+cubecl-server = { git = "https://github.com/holg/cubecl", rev = "8eeb10a346997c53dbda754795c5d72dc8a306c1" }
+cubecl-spirv = { git = "https://github.com/holg/cubecl", rev = "8eeb10a346997c53dbda754795c5d72dc8a306c1" }
+cubecl-std = { git = "https://github.com/holg/cubecl", rev = "8eeb10a346997c53dbda754795c5d72dc8a306c1" }
+cubecl-tile = { git = "https://github.com/holg/cubecl", rev = "8eeb10a346997c53dbda754795c5d72dc8a306c1" }
+cubecl-wgpu = { git = "https://github.com/holg/cubecl", rev = "8eeb10a346997c53dbda754795c5d72dc8a306c1" }
+cubecl-zspace = { git = "https://github.com/holg/cubecl", rev = "8eeb10a346997c53dbda754795c5d72dc8a306c1" }

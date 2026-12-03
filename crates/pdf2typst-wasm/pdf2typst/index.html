@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pdf2typst · PDF to Typst in the browser</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>pdf2typst</h1>
+    <p>Turns a PDF into Typst source: page setup, text styles and content. Scanned pages are read with PaddleOCR.
+      Everything runs in this tab (Rust compiled to WebAssembly); the PDF is never uploaded.</p>
+  </header>
+
+  <main>
+    <section class="card" id="input">
+      <div id="drop" class="drop">
+        <p><strong>Drop a PDF here</strong> or
+          <label class="button primary">choose a file<input type="file" id="file" accept="application/pdf,.pdf" hidden></label></p>
+        <p class="hint" id="file-name"></p>
+      </div>
+      <div class="options">
+        <fieldset>
+          <legend>Layout of the Typst source</legend>
+          <label><input type="radio" name="mode" value="flow" checked> Flowing text <span class="hint">(editable document)</span></label>
+          <label><input type="radio" name="mode" value="fixed"> Fixed positions <span class="hint">(closest to the original)</span></label>
+        </fieldset>
+        <label class="select">OCR
+          <select id="ocr">
+            <option value="auto">only on pages without text</option>
+            <option value="always">on every page</option>
+            <option value="never">never</option>
+          </select>
+        </label>
+        <label class="select">OCR engine
+          <select id="engine">
+            <option value="tract">tract (CPU)</option>
+            <option value="flex">Burn Flex (CPU)</option>
+            <option value="gpu">Burn WebGPU (GPU)</option>
+          </select>
+        </label>
+      </div>
+      <div id="status" class="status" hidden>
+        <progress id="progress"></progress>
+        <span id="status-text"></span>
+      </div>
+      <div id="error" class="error" hidden></div>
+    </section>
+
+    <section class="card" id="engines" hidden>
+      <div class="row heading-row">
+        <h2>Engine comparison <span class="hint">(switching the OCR engine runs the document again)</span></h2>
+        <span class="spacer"></span>
+        <button id="run-again">Run again</button>
+        <button id="clear-runs">Clear</button>
+      </div>
+      <div class="table-wrap">
+        <table id="runs">
+          <thead><tr>
+            <th>Document</th><th>Engine</th><th>Run</th><th class="num">Lines</th>
+            <th class="num">Model load</th><th class="num">Detect</th><th class="num">Recognise</th>
+            <th class="num">OCR time</th><th class="num">vs tract</th><th>Output</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint">Times in ms, summed over the pages read with OCR. <em>Cold</em> is an engine's first run in this tab
+        (for WebGPU it includes compiling the shaders); <em>vs tract</em> compares with the latest tract run of the same
+        document; <em>Output</em> compares the Typst source with the first run of the same document and layout.</p>
+    </section>
+
+    <section id="results" hidden>
+      <div class="columns">
+        <div class="card">
+          <h2>Document</h2>
+          <dl id="doc-info"></dl>
+        </div>
+        <div class="card">
+          <h2>Fidelity <span class="hint">(lines of the original found in the Typst output)</span></h2>
+          <dl id="fidelity"></dl>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Styles</h2>
+        <div class="table-wrap">
+          <table id="styles">
+            <thead><tr><th>Name in .typ</th><th>Role</th><th>Font</th><th>Size</th><th>Weight</th><th>Colour</th><th class="num">Characters</th><th>Sample</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <ul id="notes" class="notes"></ul>
+      </div>
+
+      <div class="card">
+        <h2>Fonts</h2>
+        <p id="font-status"></p>
+        <div class="row">
+          <label class="button">Add font files…<input type="file" id="font-files" multiple accept=".ttf,.otf,.ttc,font/ttf,font/otf,font/collection" hidden></label>
+          <button id="local-fonts" hidden>Use the fonts installed on this computer</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tabs">
+          <button class="tab active" data-tab="compare">Compare</button>
+          <button class="tab" data-tab="source">Typst source</button>
+          <span class="spacer"></span>
+          <a id="dl-typ" class="button" download>Download .typ</a>
+          <a id="dl-pdf" class="button" download>Download PDF</a>
+        </div>
+
+        <div id="tab-compare" class="tab-panel">
+          <div class="row view-switch">
+            <span>View</span>
+            <button class="view active" data-view="side">Side by side</button>
+            <button class="view" data-view="overlay">Overlay</button>
+            <button class="view" data-view="diff">Difference</button>
+            <label id="opacity-wrap" hidden>Typst layer <input type="range" id="opacity" min="0" max="100" value="50"></label>
+          </div>
+          <div id="pages"></div>
+        </div>
+
+        <div id="tab-source" class="tab-panel" hidden>
+          <textarea id="typ" spellcheck="false" autocomplete="off"></textarea>
+          <div class="row">
+            <button id="recompile" class="primary">Recompile</button>
+            <span class="hint">⌘/Ctrl + Enter</span>
+            <span id="compile-msg"></span>
+          </div>
+          <pre id="typst-messages" hidden></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

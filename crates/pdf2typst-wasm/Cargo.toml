@@ -1,0 +1,45 @@
+[package]
+name = "pdf2typst-wasm"
+description = "Browser demo: PDF in, Typst source and a re-typeset PDF out."
+version = { workspace = true }
+rust-version = "1.94"
+authors = { workspace = true }
+edition = { workspace = true }
+license = { workspace = true }
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+# OCR engines besides tract: Burn on the CPU (Flex) and on WebGPU.
+burn = ["pdf2typst/burn"]
+burn-gpu = ["burn", "pdf2typst/burn-gpu"]
+
+[dependencies]
+pdf2typst = { path = "../pdf2typst" }
+typst = { workspace = true }
+typst-layout = { workspace = true }
+typst-pdf = { workspace = true }
+typst-assets = { workspace = true, features = ["fonts"] }
+comemo = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+# Panic messages in the browser console instead of a bare "unreachable".
+console_error_panic_hook = "0.1"
+js-sys = "0.3"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+# pdf_oxide and tract pull in getrandom; in the browser it reads crypto.getRandomValues.
+getrandom_02 = { package = "getrandom", version = "0.2", features = ["js"] }
+getrandom_03 = { package = "getrandom", version = "0.3", features = ["wasm_js"] }
+
+[lints]
+workspace = true
+
+[package.metadata.wasm-pack.profile.release]
+# tract runs its matrix kernels with WASM SIMD (enabled in build.sh).
+wasm-opt = ["-O2", "--all-features"]
